@@ -13,18 +13,27 @@ venv/
 .coverage
 htmlcov/
 
+# Jupyter
+.ipynb_checkpoints/
+
 # Editors and OS
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
 
-# Local datasets, models and experiment outputs (repository root only)
+# Local datasets, model weights and generated experiment runs
 /data/
 /checkpoints/
 /models-cache/
-experiments/*
-!experiments/README.md
+/experiments/runs/
+*.pt
+*.pth
+*.bin
+*.ckpt
+*.safetensors
+
+# Logs and local secrets
 *.log
 .env
 .env.*

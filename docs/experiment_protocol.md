@@ -41,8 +41,10 @@ Pre-register one testable hypothesis only after R2 is stable (e.g., confidence-a
 
 ## Required run folder
 
+Each run belongs under `experiments/runs/<run_id>/`:
+
 ```text
-experiments/<run_id>/
+experiments/runs/<run_id>/
 ├── run_config.yaml
 ├── src_commit.txt
 ├── environment.txt
@@ -56,4 +58,4 @@ experiments/<run_id>/
 └── notes.md
 ```
 
-Use a stable ID with experiment name and timestamp; never overwrite prior runs. Keep licensed corpora and large checkpoints outside Git. Each reported figure must link back to `metrics.json` and its predictions/config.
+Use a stable ID with experiment name and timestamp; never overwrite prior runs. Keep licensed corpora and large checkpoints outside Git. Each reported figure must link back to `metrics.json` and its predictions/config. Generated run folders are excluded from Git; only commit approved, non-sensitive summaries.
