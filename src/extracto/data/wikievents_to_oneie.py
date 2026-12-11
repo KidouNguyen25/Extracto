@@ -16,9 +16,9 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 import json
 from pathlib import Path
-from typing import Any, Callable, Iterable, Sequence
+from typing import Any, Callable, Iterable, List, Sequence, Tuple
 
-PieceAligner = Callable[[Sequence[str]], tuple[list[str], list[int]]]
+PieceAligner = Callable[[Sequence[str]], Tuple[List[str], List[int]]]
 
 
 @dataclass
