@@ -1,9 +1,12 @@
 """Unit tests for the WikiEvents-to-OneIE sentence projection adapter."""
 
 import json
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from extracto.data.wikievents_to_oneie import (
     ConversionStats,
