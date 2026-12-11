@@ -8,9 +8,9 @@ A Data Mining course research project on **Event Extraction (EE)** and **Informa
 
 The working research question is:
 
-> In document-level event extraction, how does providing an event trigger — and changing its source or quality — affect event-argument extraction quality?
+> In sentence-level joint information extraction (OneIE), how effectively does a unified information graph with global features extract entities, relations, event triggers, and event arguments simultaneously, and what error patterns arise across tasks?
 
-The project follows the research discussion in [Are Triggers Needed for Document-Level Event Extraction?](https://aclanthology.org/2025.tacl-1.71/). The scope gate (R0), dataset access, compatible model and scorer remain provisional until confirmed. This is a research/reproduction repository, not a PDF summarizer, chatbot or production SaaS.
+The project centers on reproducing and analyzing **P2 — OneIE** ([A Joint Neural Model for Information Extraction with Global Features](https://aclanthology.org/2020.acl-main.713/), Lin et al., ACL 2020), while surveying P1 (deep learning EE survey) and P3–P4 (document-level EAE and data augmentation) as comparative literature context. The scope gate (R0), legal dataset access (ACE 2005 or a compatible open alternative), compatible OneIE environment/checkpoint and scorer remain provisional until confirmed. This is a research/reproduction repository, not a PDF summarizer, chatbot or production SaaS.
 
 ## Repository structure
 
@@ -76,11 +76,11 @@ python -m pip install -e .
 
 ## Research workflow
 
-1. **R0 — Scope gate:** confirm course requirements, research question, legal dataset access, compatible model and scorer.
-2. **R1 — Feasibility:** pin the environment, validate original-text offsets, check a small sample and verify the scorer on a hand-checkable fixture.
-3. **R2 — Baseline:** select one compatible baseline and record all deviations from the paper.
-4. **R3 — Trigger experiment:** compare only supported trigger conditions while holding data, model, split, decoder, scorer and seed constant.
-5. **R4 — Improvement:** after a stable baseline, test one explicit hypothesis and a one-factor ablation.
+1. **R0 — Scope gate:** confirm course requirements, the OneIE sentence-level joint IE focus, legal dataset access (ACE 2005 via institutional access or a verified open alternative), compatible OneIE environment/checkpoint and official scorer.
+2. **R1 — Feasibility:** pin the runtime environment (Colab/conda), validate original-text offsets, run a smoke test on a small sample and verify the scorer on a hand-checkable fixture.
+3. **R2 — Baseline:** run and evaluate OneIE on the confirmed split (recording whether it is training reproduction, partial replication or inference check) and document all deviations from the paper.
+4. **R3 — Controlled ablation & error analysis:** run a controlled OneIE ablation (e.g., global features on vs. off, or cross-task error propagation analysis) while holding data, split, seed and scorer constant, and document 5–10 concrete error cases.
+5. **R4 — Optional extension:** only after R2–R3 are stable, test one focused extension (e.g., neighboring-sentence context or cross-sentence limitation analysis bridging to P3).
 
 Read [research scope](docs/research_scope.md), [six-paper matrix](docs/six_paper_matrix.md), [data manifest](docs/data_manifest.md), [experiment protocol](docs/experiment_protocol.md) and [reproduction guide](docs/reproduction.md).
 

@@ -6,7 +6,8 @@
 > Trạng thái: khung nội dung ban đầu. Mọi thông tin license, split và metric cần kiểm chứng từ nguồn chính thức.
 
 ## 4.1. Khảo sát nguồn dữ liệu
-- Triggers-Data và các candidate MUC, WikiEvents, CMNEE.
+- **ACE 2005 (LDC2006T06):** bộ dữ liệu gốc của OneIE (hạn chế bản quyền LDC, không truy cập mở).
+- **WikiEvents (`raspberryice/gen-arg`):** phương án thay thế mở hợp pháp cho bài toán sự kiện; cách chiếu từ cấp tài liệu sang cấp câu cho OneIE (kèm thống kê tỷ lệ argument xuyên câu bị loại và `relation_mentions: []`).
 - Paper/repository gốc, revision và ngày truy cập.
 - Điều kiện truy cập, license và giới hạn tái phân phối.
 

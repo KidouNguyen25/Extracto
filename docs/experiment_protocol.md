@@ -1,43 +1,40 @@
 # Experiment protocol — Extracto
 
-**Status:** PROVISIONAL until the R0 decisions in [research_scope.md](research_scope.md) are confirmed. Do not run the test split for exploratory model selection.
+**Status:** PROVISIONAL until the R0 decisions in [research_scope.md](research_scope.md) are confirmed (legal dataset access, lecturer confirmation and verified OneIE revision/checkpoint). Do not run the test split for exploratory model selection.
 
 ## R1: Feasibility checks
 
-1. Pin Python, dependencies and repository commit.
-2. Read a small legal dataset sample; check document/event IDs and original text.
-3. Validate all trigger and argument spans using a declared offset convention.
-4. Compare official scorer output against manually checked tiny fixtures.
-5. Execute one model inference/training command and preserve logs, output and checkpoint hash.
+1. Pin Python, dependencies (isolated OneIE runtime vs. Extracto repo Python >= 3.10) and repository commit.
+2. Read a small legal dataset sample or synthetic sentence fixture (`experiments/sample_inputs/synthetic_event.txt`); verify document/sentence IDs and original text.
+3. Validate all entity, trigger and argument spans using a declared offset convention (token indices for OneIE JSON vs. Unicode code-point indices in `extracto.schemas.spans`).
+4. Compare official OneIE scorer output against manually checked tiny fixtures.
+5. Execute one OneIE smoke-test command (`predict.py` or `train.py` dry run) and preserve logs, output and checkpoint/archive hash.
 
 Successful smoke tests are **not** reproduction results.
 
-## R2: Baseline
+## R2: Baseline (OneIE)
 
-Choose **one** compatible model and dataset. Record paper, code commit, checkpoint/tokenizer revision, exact data split, preprocessing, seed, hardware, command, scorer/metric definitions and deviations. Distinguish training reproduction, inference-only check and partial replication.
+Use **P2 — OneIE** as the primary baseline on the confirmed dataset (ACE 2005 if institutional LDC access is confirmed, or a documented legal open alternative). Record paper/release version, code archive/commit, pretrained transformer revision (e.g., `bert-large-cased` or `bert-base-cased`), exact data split (e.g., `ACE05-E`), preprocessing script/parameters, seed, hardware (Colab GPU vs. local), command, scorer/metric definitions (Entity, Relation, Trigger Id/Cls, Argument Id/Cls F1) and deviations. Distinguish **training reproduction**, **inference-only check** and **partial replication**.
 
-## R3: Trigger conditions
+## R3: Controlled ablation & error analysis
 
-Candidates: Human/gold, Keyword/rule, Random/seeded, LLM-generated/repeatable and No-trigger/**only when supported**.
+Hold fixed:
+- Exact sentence/document IDs and dataset split.
+- Backbone encoder, preprocessing, seed and official OneIE scorer.
 
-A fair experiment keeps fixed:
-- Exact document IDs and dataset split.
-- Model/checkpoint, preprocessing, decoding and argument extraction settings.
-- Scorer, metric definition and random seed.
+Run one controlled comparison (e.g., **Global Features ON vs. OFF** during decoding, or **single-sentence input vs. local context window**) while varying only the target factor. Preserve raw predictions, including failed cases.
 
-**Only the trigger condition may vary.** Preserve raw predictions, including failed cases.
+Evaluate overall F1 across the 4 OneIE tasks and analyze slices:
+- Entity mention types (`NAM`, `NOM`, `PRO`) and relation types.
+- Trigger identification vs. classification errors.
+- Cross-task error propagation (how missed/misclassified entities or triggers cause argument errors).
+- 5–10 concrete error cases documented in `experiments/error_analysis/`.
 
-Evaluate overall results and relevant subsets:
-- Events per document.
-- Frequent versus rare argument roles.
-- Document length/context window.
-- Missing, wrong and ambiguous triggers.
+Do not compare OneIE sentence-level F1 directly against document-level EAE (P3) F1 as if they shared the same task, split or scorer.
 
-Do not compare unrelated scorer definitions, architectures, datasets or splits as a controlled ablation.
+## R4: Optional extension
 
-## R4: Improvement and ablation
-
-Pre-register one testable hypothesis only after R2 is stable (e.g., confidence-aware trigger selection or rare-role constraints). Record baseline, modified component, primary metric, split, expected benefit and failure condition. Change one factor at a time; report negative results faithfully.
+Pre-register one testable extension only after R2–R3 are stable (e.g., document-level graph merging via coreference/entity linking, or quantifying cross-sentence arguments missed by sentence-level OneIE to connect back to P3). Record baseline, modified component, primary metric, split, expected benefit and failure condition. Change one factor at a time; report negative results faithfully.
 
 ## Required run folder
 

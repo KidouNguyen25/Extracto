@@ -19,9 +19,10 @@ Create a **separate** `data_manifest.json` per dataset/revision and include it w
 | `quality_checks` | Missing data, overlaps, duplicates, leakage and offset tests |
 | `redistribution` | Whether files/examples may be committed or published |
 
-## Candidate sources (not yet approved)
+## Candidate sources (pending manifest verification)
 
-- [Triggers-Data](https://github.com/WayneChen2021/Triggers-Data) with MUC, WikiEvents and CMNEE candidates from the working plan.
+- **Primary open alternative (selected for OneIE adaptation):** [WikiEvents](https://github.com/raspberryice/gen-arg) (Li et al., NAACL 2021), projected from document-level JSONL to OneIE sentence-level JSONL via `extracto.data.wikievents_to_oneie` (`scripts/convert_wikievents_to_oneie.py`). Note: WikiEvents does not include ACE-style `relation_mentions`, and cross-sentence arguments are dropped and logged during sentence projection.
+- **Original OneIE benchmark (requires LDC license):** ACE 2005 (LDC2006T06), not included or accessible without institutional license.
 
 Repository presence does **not** imply redistribution rights or a complete training pipeline.
 

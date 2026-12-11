@@ -5,9 +5,9 @@
 | Paper | Topic / task distinction | Role in Extracto | Reproduction decision |
 | --- | --- | --- | --- |
 | [P1 — Survey on Deep Learning Event Extraction](https://pubmed.ncbi.nlm.nih.gov/36269921/) | Taxonomy, methods, datasets and metrics | Shared foundations | Literature review only |
-| [P2 — OneIE](https://aclanthology.org/2020.acl-main.713/) | Sentence-level joint information extraction | Conditional baseline candidate | Only if legal dataset access, implementation and scorer fit; do **not** compare directly with document-level F1 |
-| [P3 — Are Triggers Needed?](https://aclanthology.org/2025.tacl-1.71/) | Document-level event argument extraction and triggers | Central research question | Prioritized; compatible implementation **not yet confirmed** |
-| [P4 — Document-Level Event-Argument Data Augmentation](https://aclanthology.org/2025.acl-long.1221/) | Document-level EAE and difficult/rare argument roles | Potential improvement | Consider only after stable baseline |
+| [P2 — OneIE](https://aclanthology.org/2020.acl-main.713/) | Sentence-level joint information extraction | **Primary baseline (selected by team)** | Prioritized; scope (full training vs. inference check) depends on legal ACE 2005 / dataset access and R0 confirmation |
+| [P3 — Are Triggers Needed?](https://aclanthology.org/2025.tacl-1.71/) | Document-level event argument extraction and triggers | Comparative context (sentence-level vs. document-level) | Literature review & conceptual contrast; do **not** compare directly with OneIE sentence-level F1 |
+| [P4 — Document-Level Event-Argument Data Augmentation](https://aclanthology.org/2025.acl-long.1221/) | Document-level EAE and difficult/rare argument roles | Comparative context (data augmentation) | Literature review only |
 | [P5 — Towards Event Extraction with Massive Types](https://aclanthology.org/2025.emnlp-main.1743/) | Large event-type settings and collaborative annotation | Wider context | No default full reproduction |
 | [P6 — HTMR](https://aclanthology.org/2026.acl-long.910/) | RL with verifiable rewards for EAE | Wider context | Not a feasible first baseline on constrained hardware |
 

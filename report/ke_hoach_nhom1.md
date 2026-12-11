@@ -5,13 +5,13 @@
 
 ## 1. Mục tiêu chung
 
-Nghiên cứu trích xuất sự kiện và thông tin có cấu trúc từ văn bản phi cấu trúc bằng các phương pháp NLP. Trọng tâm làm việc là document-level event argument extraction và vai trò/chất lượng của event trigger.
+Nghiên cứu trích xuất sự kiện và thông tin có cấu trúc từ văn bản phi cấu trúc bằng các phương pháp NLP. Trọng tâm thực nghiệm của nhóm là **Sentence-level Joint Information Extraction** theo mô hình **OneIE (P2)** — trích xuất đồng thời thực thể, quan hệ, event trigger và event argument ở mức câu với ràng buộc toàn cục (*global features*). Các paper P3 và P4 được tổng hợp làm nền tảng lý thuyết và đối chiếu khi mở rộng từ mức câu lên mức tài liệu (*document-level EAE*).
 
 **Câu hỏi nghiên cứu đang làm việc:**
 
-> Trong document-level event extraction, việc cung cấp trigger — và thay đổi nguồn hoặc chất lượng trigger — ảnh hưởng thế nào đến chất lượng trích xuất event argument?
+> Trong trích xuất thông tin đồng thời ở mức câu (OneIE), cơ chế đồ thị thông tin hợp nhất kết hợp đặc trưng toàn cục (*global features*) đạt hiệu quả như thế nào trên 4 tác vụ (Entity, Relation, Trigger, Argument), và các dạng lỗi lan truyền/nhầm lẫn điển hình nào xảy ra?
 
-Phạm vi R0 vẫn cần xác nhận theo yêu cầu giảng viên, khả năng truy cập dữ liệu hợp pháp, mô hình tương thích và scorer phù hợp.
+Phạm vi R0 vẫn cần xác nhận theo yêu cầu giảng viên, khả năng truy cập dữ liệu hợp pháp (ACE 2005 hoặc phương án thay thế mở), môi trường/checkpoint OneIE tương thích và scorer chuẩn.
 
 ## 2. Phân chia nội dung báo cáo
 
@@ -44,9 +44,9 @@ Phân chia trên là phân công nội dung chương theo cấu trúc báo cáo 
 
 ## 5. Các quyết định còn cần xác nhận
 
-- Giảng viên yêu cầu tái lập cả sáu paper hay cho phép chọn một hướng để nghiên cứu sâu.
-- Paper, baseline, dataset và scorer chính thức.
-- Điều kiện trigger nào được kiến trúc mô hình hỗ trợ hợp lệ.
-- Quyền sử dụng, lưu trữ, xử lý và công bố dữ liệu.
+- Giảng viên xác nhận cho phép nhóm tập trung tái lập sâu **OneIE (P2)** (thay vì tái lập toàn bộ các paper).
+- Nguồn dữ liệu hợp pháp: kiểm tra quyền truy cập **ACE 2005 (LDC2006T06)** qua trường/giảng viên hoặc chốt phương án dữ liệu thay thế mở / *inference check*.
+- Môi trường chạy thực nghiệm (dự kiến: **Google Colab GPU** cho train/đánh giá đầy đủ, máy local cho lập trình và smoke test) và bộ scorer chuẩn của OneIE.
+- Phạm vi thí nghiệm kiểm chứng/ablation (ví dụ: bật/tắt *global features* của OneIE và phân tích lỗi 5–10 trường hợp).
 
 Cho đến khi có xác nhận, các phần phụ thuộc những quyết định này phải được đánh dấu **provisional**.
