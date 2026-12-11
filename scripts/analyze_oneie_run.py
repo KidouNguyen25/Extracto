@@ -24,6 +24,11 @@ def parse_args() -> argparse.Namespace:
         default=None,
         help="Optional path to ablation run log.txt (e.g. use_global_features=false) to compute F1 deltas.",
     )
+    parser.add_argument(
+        "--gold",
+        default=None,
+        help="Optional path to OneIE gold JSONL (e.g. test.oneie.json) when result.*.json has empty gold graphs.",
+    )
     parser.add_argument("--max-cases", type=int, default=10, help="Max concrete error cases to export.")
     return parser.parse_args()
 
@@ -35,6 +40,7 @@ def main() -> None:
         result_json_path=args.result,
         out_dir=args.out_dir,
         ablation_log_path=args.ablation_log,
+        gold_jsonl_path=args.gold,
         max_cases=args.max_cases,
     )
     print(json.dumps(

@@ -121,6 +121,54 @@ class OneIEAnalysisTests(unittest.TestCase):
             self.assertTrue((out_dir / "error_slices.csv").exists())
             self.assertTrue((out_dir / "error_cases.md").exists())
 
+    def test_gold_jsonl_override_when_result_gold_empty(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = Path(tmpdir)
+            res_file = tmp / "result.test.json"
+            gold_file = tmp / "test.oneie.json"
+            res_file.write_text(
+                json.dumps(
+                    {
+                        "sent_id": "d1-0",
+                        "tokens": ["Bob", "resigned", "Monday", "."],
+                        "gold": {"entities": [], "triggers": [], "relations": [], "roles": []},
+                        "pred": {
+                            "entities": [[0, 1, "PER", "UNK", 1.0]],
+                            "triggers": [[1, 2, "Life.Die", 0.7]],
+                            "relations": [],
+                            "roles": [],
+                        },
+                    }
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            gold_file.write_text(
+                json.dumps(
+                    {
+                        "doc_id": "d1",
+                        "sent_id": "d1-0",
+                        "tokens": ["Bob", "resigned", "Monday", "."],
+                        "entity_mentions": [{"id": "E1", "entity_type": "PER", "start": 0, "end": 1}],
+                        "event_mentions": [
+                            {
+                                "id": "EV1",
+                                "event_type": "Personnel.EndPosition",
+                                "trigger": {"start": 1, "end": 2},
+                                "arguments": [{"entity_id": "E1", "role": "Person"}],
+                            }
+                        ],
+                    }
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            cases, counts = extract_error_cases(res_file, gold_jsonl_path=gold_file)
+            self.assertEqual(counts["trigger_mismatch"], 1)
+            self.assertEqual(counts["argument_miss"], 1)
+            self.assertEqual(counts["trigger_spurious"], 0)
+            self.assertEqual(len(cases), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

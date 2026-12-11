@@ -104,12 +104,55 @@ def _extract_graph_items(
     return ent_map, trig_map, role_map
 
 
+def _load_gold_from_oneie_jsonl(
+    gold_jsonl_path: str | Path,
+) -> Dict[str, Tuple[Dict[Tuple[int, int], str], Dict[Tuple[int, int], str], Dict[Tuple[Tuple[int, int], Tuple[int, int]], str]]]:
+    """Load gold `(ent_map, trig_map, role_map)` keyed by `sent_id` from OneIE JSONL."""
+    gold_by_sent: Dict[
+        str,
+        Tuple[
+            Dict[Tuple[int, int], str],
+            Dict[Tuple[int, int], str],
+            Dict[Tuple[Tuple[int, int], Tuple[int, int]], str],
+        ],
+    ] = {}
+    with Path(gold_jsonl_path).open("r", encoding="utf-8") as fin:
+        for raw in fin:
+            stripped = raw.strip()
+            if not stripped:
+                continue
+            rec = json.loads(stripped)
+            sent_id = str(rec["sent_id"])
+            ent_map: Dict[Tuple[int, int], str] = {}
+            ent_span_by_id: Dict[str, Tuple[int, int]] = {}
+            for ent in rec.get("entity_mentions") or []:
+                span = (int(ent["start"]), int(ent["end"]))
+                ent_map[span] = str(ent["entity_type"])
+                ent_span_by_id[str(ent["id"])] = span
+
+            trig_map: Dict[Tuple[int, int], str] = {}
+            role_map: Dict[Tuple[Tuple[int, int], Tuple[int, int]], str] = {}
+            for ev in rec.get("event_mentions") or []:
+                trig = ev.get("trigger") or {}
+                t_span = (int(trig["start"]), int(trig["end"]))
+                trig_map[t_span] = str(ev["event_type"])
+                for arg in ev.get("arguments") or []:
+                    eid = str(arg.get("entity_id") or "")
+                    if eid in ent_span_by_id:
+                        role_map[(t_span, ent_span_by_id[eid])] = str(arg["role"])
+
+            gold_by_sent[sent_id] = (ent_map, trig_map, role_map)
+    return gold_by_sent
+
+
 def extract_error_cases(
     result_json_path: str | Path,
     max_cases: int = 10,
+    gold_jsonl_path: Optional[str | Path] = None,
 ) -> Tuple[List[Dict[str, Any]], Dict[str, int]]:
     """Inspect OneIE `result.*.json` and categorize prediction mismatches."""
     path = Path(result_json_path)
+    gold_override = _load_gold_from_oneie_jsonl(gold_jsonl_path) if gold_jsonl_path else None
     counts: Dict[str, int] = {
         "sentences_evaluated": 0,
         "sentences_with_errors": 0,
@@ -133,7 +176,11 @@ def extract_error_cases(
             row = json.loads(stripped)
             counts["sentences_evaluated"] += 1
             tokens = row.get("tokens") or []
-            gold_ent, gold_trig, gold_role = _extract_graph_items(tokens, row.get("gold") or {})
+            sent_id = str(row.get("sent_id") or "")
+            if gold_override is not None and sent_id in gold_override:
+                gold_ent, gold_trig, gold_role = gold_override[sent_id]
+            else:
+                gold_ent, gold_trig, gold_role = _extract_graph_items(tokens, row.get("gold") or {})
             pred_ent, pred_trig, pred_role = _extract_graph_items(tokens, row.get("pred") or {})
 
             sent_errors: List[Dict[str, Any]] = []
@@ -249,6 +296,7 @@ def write_analysis_outputs(
     result_json_path: str | Path,
     out_dir: str | Path,
     ablation_log_path: Optional[str | Path] = None,
+    gold_jsonl_path: Optional[str | Path] = None,
     max_cases: int = 10,
 ) -> Dict[str, Any]:
     """Write `metrics.json`, `error_slices.csv`, and `error_cases.md` into `out_dir`."""
@@ -256,7 +304,9 @@ def write_analysis_outputs(
     out_path.mkdir(parents=True, exist_ok=True)
 
     metrics = parse_oneie_log(log_path)
-    cases, counts = extract_error_cases(result_json_path, max_cases=max_cases)
+    cases, counts = extract_error_cases(
+        result_json_path, max_cases=max_cases, gold_jsonl_path=gold_jsonl_path
+    )
 
     payload: Dict[str, Any] = {
         "best_epoch": metrics["best_epoch"],
