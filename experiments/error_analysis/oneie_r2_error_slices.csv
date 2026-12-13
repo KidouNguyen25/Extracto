@@ -1,0 +1,12 @@
+slice,count
+sentences_evaluated,488
+sentences_with_errors,231
+trigger_miss,196
+trigger_mismatch,7
+trigger_spurious,103
+argument_miss,373
+role_classification,17
+argument_spurious,253
+entity_miss,260
+entity_mismatch,84
+entity_spurious,220

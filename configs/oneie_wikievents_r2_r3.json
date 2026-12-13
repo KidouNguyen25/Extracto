@@ -1,0 +1,39 @@
+{
+  "experiment_series": "r2_r3_oneie_wikievents_20261213T110208Z",
+  "hardware": "NVIDIA A100-SXM4-40GB (Google Colab)",
+  "oneie_release": "oneie_v0.4.8",
+  "dataset": "WikiEvents (raspberryice/gen-arg) projected to OneIE sentence-level JSONL",
+  "dataset_counts_after_oneie_max_len_filter": {
+    "train": 5173,
+    "dev": 377,
+    "test": 488,
+    "discarded_overlength": {
+      "train": 89,
+      "dev": 1,
+      "test": 4
+    }
+  },
+  "shared_hyperparameters": {
+    "bert_model_name": "bert-large-cased",
+    "use_extra_bert": true,
+    "extra_bert": -3,
+    "beam_size": 20,
+    "batch_size": 8,
+    "eval_batch_size": 8,
+    "max_epoch": 5,
+    "warmup_epoch": 1,
+    "learning_rate": 0.001,
+    "bert_learning_rate": 1e-05,
+    "symmetric_relations": []
+  },
+  "runs": {
+    "r2_baseline_global_on": {
+      "use_global_features": true,
+      "colab_log_dir": "/content/Extracto/experiments/runs/r2_r3_oneie_wikievents_20261213T110208Z/r2_baseline_global_on/20261213_110423"
+    },
+    "r3_ablation_global_off": {
+      "use_global_features": false,
+      "colab_log_dir": "/content/Extracto/experiments/runs/r2_r3_oneie_wikievents_20261213T110208Z/r3_ablation_global_off/20261213_112701"
+    }
+  }
+}
