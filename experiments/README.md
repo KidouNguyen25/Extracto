@@ -1,39 +1,33 @@
 # OneIE and event-extraction experiments
 
-This directory is the reproducible experiment workspace. The current repository contains shared schema/offset checks, but no verified OneIE prediction entrypoint or baseline run yet.
+This directory is the experiment workspace. OneIE R2 (baseline) and R3 (ablation) have been trained on WikiEvents; their summaries are in `error_analysis/`. R4 is ready to run.
 
 ## Layout
 
-- `notebooks/`: Jupyter/Google Colab notebooks. A runnable `predict.py` notebook should be added only after M2 confirms the official command, dependencies, checkpoint and data access.
-- `sample_inputs/`: small synthetic or redistribution-permitted text inputs for smoke tests.
-- `error_analysis/`: evidence-based review of 5–10 incorrect predictions when predictions exist.
+- `notebooks/`: Google Colab notebooks for R1 (smoke test), R2/R3 and R4. See [notebooks/README.md](notebooks/README.md).
+- `sample_inputs/`: small synthetic inputs for smoke tests.
+- `error_analysis/`: committed R2/R3 summaries: `oneie_r2_metrics.json`, `oneie_r2_error_slices.csv` and `oneie_r2_error_cases.md`.
 - `runs/<run_id>/`: local generated artifacts; excluded from Git.
 
 ## Google Colab workflow
 
-1. Select the exact model/repository revision and pin its environment.
-2. Confirm legal access to the dataset and checkpoint before uploading or mounting anything.
-3. Clone the repository at a recorded commit.
-4. Load only permitted input data.
-5. Run the verified inference command supplied by the model owner; do not assume a `predict.py` exists until it is present and reviewed.
-6. Save the command, environment, config, predictions and metrics under a unique run ID.
-7. Export only permitted summaries and error slices; keep licensed data and checkpoints outside Git.
+1. Open the notebook for the stage on an A100 or L4 runtime.
+2. The notebook clones this repository, runs the unit tests and installs the OneIE environment (Python 3.8, `torch 1.13.1`, `transformers 3.0.2`, OneIE v0.4.8, `bert-large-cased`).
+3. It downloads the public WikiEvents splits and converts them with `scripts/convert_wikievents_to_oneie.py`.
+4. It trains OneIE with `train.py` and the generated config, streaming the log.
+5. It summarises each run with `scripts/analyze_oneie_run.py` (official metrics and error cases). R4 also runs `scripts/score_oneie_roles.py` (role-level metrics).
+6. Copy only aggregate summaries back into the repository. Keep transformed data and checkpoints outside Git.
 
-## Required artifacts per run
+## Run artifacts
 
 ```text
 experiments/runs/<run_id>/
-├── run_config.yaml
-├── src_commit.txt
-├── environment.txt
-├── data_manifest.json
-├── command.txt
-├── stdout.log
-├── stderr.log
-├── predictions.jsonl
-├── metrics.json
-├── error_slices.csv
-└── notes.md
+├── wikievents_oneie/                 # converted JSONL (not committed)
+├── wikievents_valid_patterns/
+├── <exp_name>_config.json
+├── <exp_name>_stdout.log
+├── <exp_name>/<timestamp>/           # log.txt, result.dev.json, result.test.json, best.role.mdl
+└── summary/                          # metrics.json, error_slices.csv, error_cases.md
 ```
 
 Never overwrite a previous run. A smoke test is not a reproduction result; checkpoint-only inference is not training reproduction. See [experiment protocol](../docs/experiment_protocol.md).

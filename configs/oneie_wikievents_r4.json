@@ -1,0 +1,35 @@
+{
+  "experiment_series_prefix": "r4_oneie_wikievents",
+  "status": "pre-registered, not run",
+  "design": "docs/r4_p3_p4_extension.md",
+  "oneie_release": "oneie_v0.4.8",
+  "dataset": "WikiEvents (raspberryice/gen-arg) projected to OneIE sentence-level JSONL",
+  "changed_split": "train only; dev, test and valid_patterns use the unmodified converted files",
+  "oneie_overrides": {
+    "bert_model_name": "bert-large-cased",
+    "use_global_features": true,
+    "symmetric_relations": [],
+    "batch_size": 8,
+    "eval_batch_size": 8,
+    "max_epoch": 5,
+    "warmup_epoch": 1
+  },
+  "transform": {
+    "seed": 13,
+    "madlib_copies": 2,
+    "challenging_role_quantile": 0.25,
+    "tokenizer": "bert-large-cased"
+  },
+  "runs": [
+    {"name": "r4_h_human", "trigger_condition": "human", "augment": "none", "required": true},
+    {"name": "r4_k_keyword", "trigger_condition": "keyword", "augment": "none", "required": true},
+    {"name": "r4_r_random", "trigger_condition": "random", "augment": "none", "required": true},
+    {"name": "r4_a_human_madlib", "trigger_condition": "human", "augment": "madlib", "required": true},
+    {"name": "r4_ra_random_madlib", "trigger_condition": "random", "augment": "madlib", "required": false}
+  ],
+  "noise_reference": {
+    "recorded_run": "r2_r3_oneie_wikievents_20261213T110208Z / r2_baseline_global_on",
+    "metrics_file": "experiments/error_analysis/oneie_r2_metrics.json",
+    "rerun": "r4_h_human"
+  }
+}

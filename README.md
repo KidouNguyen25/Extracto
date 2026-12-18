@@ -10,7 +10,20 @@ The working research question is:
 
 > In sentence-level joint information extraction (OneIE), how effectively does a unified information graph with global features extract entities, relations, event triggers, and event arguments simultaneously, and what error patterns arise across tasks?
 
-The project centers on reproducing and analyzing **P2 — OneIE** ([A Joint Neural Model for Information Extraction with Global Features](https://aclanthology.org/2020.acl-main.713/), Lin et al., ACL 2020), while surveying P1 (deep learning EE survey) and P3–P4 (document-level EAE and data augmentation) as comparative literature context. The scope gate (R0), legal dataset access (ACE 2005 or a compatible open alternative), compatible OneIE environment/checkpoint and scorer remain provisional until confirmed. This is a research/reproduction repository, not a PDF summarizer, chatbot or production SaaS.
+The project centers on reproducing and analyzing **P2 — OneIE** ([A Joint Neural Model for Information Extraction with Global Features](https://aclanthology.org/2020.acl-main.713/), Lin et al., ACL 2020). P1 (deep learning EE survey) is background. P3 (trigger quality in document-level EE) and P4 (augmentation for challenging argument roles) are adapted as one extension inside OneIE (R4).
+
+ACE 2005 needs an LDC license, so the group trains OneIE v0.4.8 on **WikiEvents** ([raspberryice/gen-arg](https://github.com/raspberryice/gen-arg)) projected to OneIE sentence-level JSONL. The OneIE scorer is checked against a hand-computed fixture. Lecturer confirmation of the OneIE focus is still open. This is a research/reproduction repository, not a PDF summarizer, chatbot or production SaaS.
+
+## Current status
+
+| Stage | State | Evidence |
+|---|---|---|
+| R1 — Feasibility | Done: Colab environment, WikiEvents conversion, 1-epoch train and predict smoke test | [oneie_colab_smoke_test.ipynb](experiments/notebooks/oneie_colab_smoke_test.ipynb) |
+| R2 — Baseline | Done: OneIE trained 5 epochs with global features on (Colab A100, one run) | [oneie_r2_metrics.json](experiments/error_analysis/oneie_r2_metrics.json) |
+| R3 — Ablation and error analysis | Done: global features off, 10 error cases | [oneie_r2_error_cases.md](experiments/error_analysis/oneie_r2_error_cases.md), [ch04_oneie_experiments.md](report/ch04_oneie_experiments.md) |
+| R4 — P3/P4 extension | Code and notebook ready; not run yet | [r4_p3_p4_extension.md](docs/r4_p3_p4_extension.md), [oneie_r4_p3_p4.ipynb](experiments/notebooks/oneie_r4_p3_p4.ipynb) |
+
+R2/R3 are a partial replication on a different dataset with 5 epochs. They are not a reproduction of the paper's ACE 2005 scores.
 
 ## Repository structure
 
@@ -62,11 +75,13 @@ This chapter breakdown does not by itself establish the separate M1–M5 work-pa
 
 ## Quick start
 
-Use Python **3.10+**. The initial shared offset contract has no third-party runtime dependencies.
+Use Python **3.10+** for local tests. The `extracto` package has no third-party runtime dependencies. Its modules must also run on Python 3.8, because the Colab notebooks call them with the OneIE environment's Python.
 
 ```powershell
 python -m unittest discover -s tests -v
 ```
+
+OneIE training and evaluation run on Google Colab through the notebooks in [experiments/notebooks](experiments/notebooks/README.md). The command-line entry points are listed in [scripts/README.md](scripts/README.md).
 
 Optional editable install:
 
@@ -76,13 +91,13 @@ python -m pip install -e .
 
 ## Research workflow
 
-1. **R0 — Scope gate:** confirm course requirements, the OneIE sentence-level joint IE focus, legal dataset access (ACE 2005 via institutional access or a verified open alternative), compatible OneIE environment/checkpoint and official scorer.
-2. **R1 — Feasibility:** pin the runtime environment (Colab/conda), validate original-text offsets, run a smoke test on a small sample and verify the scorer on a hand-checkable fixture.
-3. **R2 — Baseline:** run and evaluate OneIE on the confirmed split (recording whether it is training reproduction, partial replication or inference check) and document all deviations from the paper.
-4. **R3 — Controlled ablation & error analysis:** run a controlled OneIE ablation (e.g., global features on vs. off, or cross-task error propagation analysis) while holding data, split, seed and scorer constant, and document 5–10 concrete error cases.
-5. **R4 — Optional extension:** only after R2–R3 are stable, test one focused extension (e.g., neighboring-sentence context or cross-sentence limitation analysis bridging to P3).
+1. **R0 — Scope gate:** OneIE focus, WikiEvents data and OneIE v0.4.8 scorer are selected; lecturer confirmation is still open.
+2. **R1 — Feasibility:** pin the Colab/conda runtime, validate token offsets, run a smoke test and verify the scorer on a hand-checkable fixture.
+3. **R2 — Baseline:** train and evaluate OneIE on the WikiEvents split; record it as a partial replication and list all deviations from the paper.
+4. **R3 — Controlled ablation & error analysis:** global features on vs. off with data, split and scorer held constant; 10 concrete error cases.
+5. **R4 — P3/P4 extension:** retrain OneIE with HUMAN, KEYWORD or RANDOM train triggers (P3) and with challenging-role augmentation (P4). Evaluate role-level metrics against the unchanged gold test set.
 
-Read [research scope](docs/research_scope.md), [six-paper matrix](docs/six_paper_matrix.md), [data manifest](docs/data_manifest.md), [experiment protocol](docs/experiment_protocol.md) and [reproduction guide](docs/reproduction.md).
+Read [research scope](docs/research_scope.md), [six-paper matrix](docs/six_paper_matrix.md), [data manifest](docs/data_manifest.md), [WikiEvents manifest](docs/wikievents/data_manifest.json), [experiment protocol](docs/experiment_protocol.md), [R4 design](docs/r4_p3_p4_extension.md) and [reproduction guide](docs/reproduction.md).
 
 ## Reproducibility and data safety
 

@@ -1,8 +1,8 @@
 # Data provenance and manifest contract
 
-**Status:** TEMPLATE. No dataset is included or approved yet. M3 must verify the source dataset's access terms before download, normalization or publication.
+**Status:** WikiEvents is the selected dataset. Its manifest is [wikievents/data_manifest.json](wikievents/data_manifest.json). It records source URLs, per-file SHA-256 digests, label inventories, the OneIE scorer hash, quality checks and redistribution limits. No dataset file is included in the repository.
 
-Create a **separate** `data_manifest.json` per dataset/revision and include it with every experiment run. Mandatory fields:
+Every new dataset or revision needs its **own** `data_manifest.json`, and every experiment run must reference one. Mandatory fields:
 
 | Field | Requirement |
 | --- | --- |
@@ -19,32 +19,47 @@ Create a **separate** `data_manifest.json` per dataset/revision and include it w
 | `quality_checks` | Missing data, overlaps, duplicates, leakage and offset tests |
 | `redistribution` | Whether files/examples may be committed or published |
 
-## Candidate sources (pending manifest verification)
+## Sources
 
-- **Primary open alternative (selected for OneIE adaptation):** [WikiEvents](https://github.com/raspberryice/gen-arg) (Li et al., NAACL 2021), projected from document-level JSONL to OneIE sentence-level JSONL via `extracto.data.wikievents_to_oneie` (`scripts/convert_wikievents_to_oneie.py`). Note: WikiEvents does not include ACE-style `relation_mentions`, and cross-sentence arguments are dropped and logged during sentence projection.
-- **Original OneIE benchmark (requires LDC license):** ACE 2005 (LDC2006T06), not included or accessible without institutional license.
+- **Selected:** [WikiEvents](https://github.com/raspberryice/gen-arg) (Li et al., NAACL 2021), the public S3 JSONL splits. [wikievents_to_oneie.py](../src/extracto/data/wikievents_to_oneie.py) converts them to OneIE sentence-level JSONL; the CLI is [convert_wikievents_to_oneie.py](../scripts/convert_wikievents_to_oneie.py).
+  - WikiEvents has no relation labels, so `relation_mentions` is always empty.
+  - Arguments whose entity lies in another sentence than the trigger are dropped and counted in `ConversionStats`.
+  - OneIE drops sentences longer than 128 word pieces. After that filter the R2/R3 run kept 5173 train, 377 dev and 488 test sentences ([oneie_wikievents_r2_r3.json](../configs/oneie_wikievents_r2_r3.json)).
+- **Not used:** ACE 2005 (LDC2006T06), the original OneIE benchmark. It needs an LDC license.
 
-Repository presence does **not** imply redistribution rights or a complete training pipeline.
+Repository presence does **not** imply redistribution rights. Only aggregate statistics, label names, links and digests may be committed.
 
-## Provisional normalized event record
+## Record format used by the pipeline
 
-Schema must be approved by M3 and M4 before adapters are implemented:
+Each line of a converted file is one sentence in OneIE format:
 
 ```json
 {
-  "doc_id": "stable-document-id",
-  "text": "original document text",
-  "events": [
+  "doc_id": "doc-id",
+  "sent_id": "doc-id-3",
+  "tokens": ["Rebels", "attacked", "the", "town", "."],
+  "pieces": ["Rebels", "attacked", "the", "town", "."],
+  "token_lens": [1, 1, 1, 1, 1],
+  "sentence": "Rebels attacked the town .",
+  "entity_mentions": [
+    {"id": "E1", "text": "Rebels", "entity_type": "ORG", "entity_subtype": "ORG", "mention_type": "UNK", "start": 0, "end": 1}
+  ],
+  "relation_mentions": [],
+  "event_mentions": [
     {
-      "event_id": "stable-event-id",
-      "event_type": "EVENT_TYPE",
-      "trigger": {"text": "event", "char_start": 0, "char_end": 5},
-      "arguments": [
-        {"role": "ROLE", "text": "entity", "char_start": 6, "char_end": 12, "entity_id": null}
-      ]
+      "id": "EV1",
+      "event_type": "Conflict.Attack.Unspecified",
+      "trigger": {"text": "attacked", "start": 1, "end": 2},
+      "arguments": [{"entity_id": "E1", "text": "Rebels", "role": "Attacker"}]
     }
   ]
 }
 ```
 
-This is **illustrative** and not a real dataset example or a finalized API. All span offsets must refer to the *exact unchanged original text*. The initial Python contract uses Unicode code-point indices, not byte offsets. Token offsets require a separately identified tokenizer and version.
+This example is **invented** for illustration; it is not a dataset record. The `pieces` and `token_lens` above use the identity aligner from the unit tests; real runs use `bert-large-cased` word pieces.
+
+Offsets are zero-based, half-open token offsets `[start, end)` relative to the sentence. They are not Unicode character offsets or word-piece indices. The separate Unicode code-point contract in [spans.py](../src/extracto/schemas/spans.py) applies only to character spans.
+
+## Derived training files (R4)
+
+R4 writes modified copies of the converted train file with [prepare_r4_train.py](../scripts/prepare_r4_train.py): trigger spans replaced (KEYWORD, RANDOM) and/or challenging-role sentences added. These files are derived from WikiEvents and are **not** committed. Each run keeps the script's statistics JSON (seed, condition, counts), so the file can be rebuilt from the manifest's source files. Dev and test files are never modified.

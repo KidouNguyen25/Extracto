@@ -38,3 +38,6 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+
+# Local temporary scratch and downloaded reference papers
+.tmp/
